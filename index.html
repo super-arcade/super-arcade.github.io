@@ -3,42 +3,117 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>15-in-1 Mega Arcade</title>
+  <title>Super Arcade — 15-in-1</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background: #121218; color: #fff; font-family: 'Courier New', monospace; text-align: center; padding: 30px 15px; }
-    h1 { font-size: 34px; color: #ffd700; text-shadow: 3px 3px #e52521; margin-bottom: 8px; }
-    p.sub { color: #aaa; margin-bottom: 25px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; max-width: 1050px; margin: 0 auto; }
-    .card { background: #1e1e2a; border: 3px solid #3a3a52; border-radius: 10px; padding: 18px 14px; text-decoration: none; color: #fff; display: flex; flex-direction: column; justify-content: space-between; transition: 0.15s; }
-    .card.active:hover { border-color: #ffd700; transform: translateY(-4px); background: #262636; }
-    .card.locked { opacity: 0.45; cursor: not-allowed; }
+    body {
+      background: #121218;
+      color: #fff;
+      font-family: 'Courier New', Courier, monospace;
+      text-align: center;
+      padding: 30px 15px;
+    }
+    h1 {
+      font-size: 36px;
+      color: #ffd700;
+      text-shadow: 3px 3px #e52521;
+      margin-bottom: 8px;
+    }
+    p.sub {
+      color: #aaa;
+      margin-bottom: 28px;
+      font-size: 15px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      max-width: 1050px;
+      margin: 0 auto;
+    }
+    .card {
+      background: #1e1e2a;
+      border: 3px solid #3a3a52;
+      border-radius: 10px;
+      padding: 18px 14px;
+      text-decoration: none;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.15s, border-color 0.15s, background 0.15s;
+    }
+    .card.active:hover {
+      border-color: #ffd700;
+      transform: translateY(-4px);
+      background: #262636;
+    }
+    .card.locked {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
     .emoji { font-size: 38px; margin-bottom: 8px; }
     .title { font-size: 17px; font-weight: bold; color: #00e5ff; margin-bottom: 6px; }
     .desc { font-size: 13px; color: #ccc; }
-    .badge { display: inline-block; margin-top: 12px; padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: bold; background: #00a800; }
+    .badge {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: bold;
+      background: #00a800;
+      color: #fff;
+    }
     .locked .badge { background: #444; color: #aaa; }
   </style>
 </head>
 <body>
-  <h1>🕹️ 15-IN-1 MEGA ARCADE 🕹️</h1>
-  <p class="sub">Pick a game below to play!</p>
+
+  <h1>🕹️ SUPER ARCADE 🕹️</h1>
+  <p class="sub">15 Games in 1 — Pick a game below to start playing!</p>
+
   <div class="grid">
-    <a href="mario/mario.html" class="card active"><div><div class="emoji">🍄</div><div class="title">1. Super Plumber</div><div class="desc">8 Worlds, 6 Skins & Fireballs!</div></div><div><span class="badge">PLAY NOW</span></div></a>
-    <a href="snake/snake.html" class="card active"><div><div class="emoji">🐍</div><div class="title">2. Neon Snake</div><div class="desc">Eat glowing orbs & beat your high score!</div></div><div><span class="badge">PLAY NOW</span></div></a>
-    <a href="flappy/flappy.html" class="card active"><div><div class="emoji">🐦</div><div class="title">3. Flappy Block</div><div class="desc">Tap to weave through neon pipes!</div></div><div><span class="badge">PLAY NOW</span></div></a>
-    <div class="card locked" data-href="pong/pong.html"><div><div class="emoji">🏓</div><div class="title">4. Cyber Pong</div><div class="desc">Beat the AI paddle in fast rallies.</div></div><div><span class="badge">COMING SOON</span></div></div>
-    <div class="card locked" data-href="brick/brick.html"><div><div class="emoji">🧱</div><div class="title">5. Brick Breaker</div><div class="desc">Smash every neon brick on screen.</div></div><div><span class="badge">COMING SOON</span></div></div>
-    <div class="card locked" data-href="space/space.html"><div><div class="emoji">👾</div><div class="title">6. Space Blaster</div><div class="desc">Blast waves of alien invaders.</div></div><div><span class="badge">COMING SOON</span></div></div>
-    <div class="card locked" data-href="dino/dino.html"><div><div class="emoji">🦖</div><div class="title">7. Dino Runner</div><div class="desc">Leap over cacti as speed ramps up.</div></div><div><span class="badge">COMING SOON</span></div></div>
-    <div class="card locked" data-href="dodge/dodge.html"><div><div class="emoji">☄️</div><div class="title">8. Meteor Dodge</div><div class="desc">Survive a falling meteor shower.</div></div><div><span class="badge">COMING SOON</span></div></div>
-    <div class="card locked" data-href="racer/racer.html"><div><div class="emoji">🏎️</div><div class="title">9. Retro Racer</div><div class="desc">Weave through highway traffic.</div></div><div><span class="badge">COMING SOON</span></div></div>
-    <div class="card locked" data-href="mines/mines.html"><div><div class="emoji">💣</div><div class="title">10. Minesweeper</div><div class="desc">Clear the grid without hitting bombs.</div></div><div><span class="badge">COMING SOON</span></div></div>
-    <div class="card locked" data-href="memory/memory.html"><div><div class="emoji">🧠</div><div class="title">11. Memory Match</div><div class="desc">Match all emoji pairs fast.</div></div><div><span class="badge">COMING SOON</span></div></div>
-    <div class="card locked" data-href="2048/2048.html"><div><div class="emoji">🔢</div><div class="title">12. 2048 Slide</div><div class="desc">Combine tiles to reach 2048.</div></div><div><span class="badge">COMING SOON</span></div></div>
-    <div class="card locked" data-href="ttt/ttt.html"><div><div class="emoji">⭕</div><div class="title">13. Tic-Tac-Toe</div><div class="desc">2-Player or vs. Smart Bot.</div></div><div><span class="badge">COMING SOON</span></div></div>
-    <div class="card locked" data-href="whack/whack.html"><div><div class="emoji">🔨</div><div class="title">14. Whack-a-Bot</div><div class="desc">Bonk rogue bots before time runs out.</div></div><div><span class="badge">COMING SOON</span></div></div>
-    <div class="card locked" data-href="reflex/reflex.html"><div><div class="emoji">⚡</div><div class="title">15. Reflex Test</div><div class="desc">Measure your reaction speed in ms.</div></div><div><span class="badge">COMING SOON</span></div></div>
+    <a href="HTML_Mario_Source_Code/index.html" class="card active">
+      <div>
+        <div class="emoji">🍄</div>
+        <div class="title">1. Super Mario</div>
+        <div class="desc">Jump, collect coins, and clear all stages!</div>
+      </div>
+      <div><span class="badge">PLAY NOW</span></div>
+    </a>
+
+    <a href="snake/snake.html" class="card active">
+      <div>
+        <div class="emoji">🐍</div>
+        <div class="title">2. Neon Snake</div>
+        <div class="desc">Eat glowing orbs & beat your high score!</div>
+      </div>
+      <div><span class="badge">PLAY NOW</span></div>
+    </a>
+
+    <a href="flappy/flappy.html" class="card active">
+      <div>
+        <div class="emoji">🐦</div>
+        <div class="title">3. Flappy Block</div>
+        <div class="desc">Tap to weave through neon pipes!</div>
+      </div>
+      <div><span class="badge">PLAY NOW</span></div>
+    </a>
+
+    <div class="card locked"><div><div class="emoji">🏓</div><div class="title">4. Cyber Pong</div><div class="desc">Beat the AI paddle in fast rallies.</div></div><div><span class="badge">COMING SOON</span></div></div>
+    <div class="card locked"><div><div class="emoji">🧱</div><div class="title">5. Brick Breaker</div><div class="desc">Smash every neon brick on screen.</div></div><div><span class="badge">COMING SOON</span></div></div>
+    <div class="card locked"><div><div class="emoji">👾</div><div class="title">6. Space Blaster</div><div class="desc">Blast waves of alien invaders.</div></div><div><span class="badge">COMING SOON</span></div></div>
+    <div class="card locked"><div><div class="emoji">🦖</div><div class="title">7. Dino Runner</div><div class="desc">Leap over cacti as speed ramps up.</div></div><div><span class="badge">COMING SOON</span></div></div>
+    <div class="card locked"><div><div class="emoji">☄️</div><div class="title">8. Meteor Dodge</div><div class="desc">Survive a falling meteor shower.</div></div><div><span class="badge">COMING SOON</span></div></div>
+    <div class="card locked"><div><div class="emoji">🏎️</div><div class="title">9. Retro Racer</div><div class="desc">Weave through highway traffic.</div></div><div><span class="badge">COMING SOON</span></div></div>
+    <div class="card locked"><div><div class="emoji">💣</div><div class="title">10. Minesweeper</div><div class="desc">Clear the grid without hitting bombs.</div></div><div><span class="badge">COMING SOON</span></div></div>
+    <div class="card locked"><div><div class="emoji">🧠</div><div class="title">11. Memory Match</div><div class="desc">Match all emoji pairs fast.</div></div><div><span class="badge">COMING SOON</span></div></div>
+    <div class="card locked"><div><div class="emoji">🔢</div><div class="title">12. 2048 Slide</div><div class="desc">Combine tiles to reach 2048.</div></div><div><span class="badge">COMING SOON</span></div></div>
+    <div class="card locked"><div><div class="emoji">⭕</div><div class="title">13. Tic-Tac-Toe</div><div class="desc">2-Player or vs. Smart Bot.</div></div><div><span class="badge">COMING SOON</span></div></div>
+    <div class="card locked"><div><div class="emoji">🔨</div><div class="title">14. Whack-a-Bot</div><div class="desc">Bonk rogue bots before time runs out.</div></div><div><span class="badge">COMING SOON</span></div></div>
+    <div class="card locked"><div><div class="emoji">⚡</div><div class="title">15. Reflex Test</div><div class="desc">Measure your reaction speed in ms.</div></div><div><span class="badge">COMING SOON</span></div></div>
   </div>
+
 </body>
 </html>
