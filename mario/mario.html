@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Super Plumber Bros: Ultimate 8-World Edition</title>
+  <title>Super Plumber Bros: 8-World Edition</title>
   <link rel="stylesheet" href="mario.css">
 </head>
 <body>
   <div id="top-bar">
-    <a href="index.html" class="nav-btn">⬅ ARCADE MENU</a>
+    <a href="../index.html" class="nav-btn">⬅ ARCADE MENU</a>
     <div class="selectors">
       <label>SKIN:
         <select id="skinSelect">
@@ -35,24 +35,17 @@
       <button id="muteBtn" class="nav-btn">🔊 SFX: ON</button>
     </div>
   </div>
-
   <div id="hud">
     <div>WORLD: <span id="worldDisp">1-1</span></div>
     <div>SCORE: <span id="scoreDisp">00000</span></div>
     <div>COINS: <span id="coinDisp">00</span></div>
     <div>POWER: <span id="powerDisp">SMALL</span></div>
   </div>
-
   <canvas id="gameCanvas" width="840" height="460"></canvas>
-
   <div id="controls">
-    <span class="key">A/D</span> or <span class="key">◀/▶</span> Move &nbsp;|&nbsp;
-    <span class="key">W/▲/SPACE</span> Jump &nbsp;|&nbsp;
-    <span class="key">S/▼</span> Pipe Boost &nbsp;|&nbsp;
-    <span class="key">F/SHIFT</span> Fireball &nbsp;|&nbsp;
-    <span class="key">R</span> Restart
+    <span class="key">A/D</span> Move | <span class="key">W/SPACE</span> Jump | 
+    <span class="key">S/▼</span> Pipe Boost | <span class="key">F</span> Fireball | <span class="key">R</span> Restart
   </div>
-
   <script src="levels.js"></script>
   <script src="game.js"></script>
 </body>
