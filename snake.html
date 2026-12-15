@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Snake - Super Arcade</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #121218;
+      color: #fff;
+      font-family: 'Courier New', Courier, monospace;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    h1 {
+      font-size: 36px;
+      color: #ffd700;
+      text-shadow: 3px 3px #e52521;
+      margin-bottom: 14px;
+    }
+    .panel {
+      background: #1e1e2a;
+      border: 3px solid #3a3a52;
+      border-radius: 12px;
+      padding: 18px;
+      width: 920px;
+      max-width: 96vw;
+      margin-bottom: 16px;
+    }
+    .grid-settings {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+    }
+    .box {
+      background: #15151f;
+      border: 2px solid #2e2e42;
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .box h3 {
+      color: #00e5ff;
+      font-size: 15px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #2e2e42;
+      padding-bottom: 5px;
+    }
+    label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      margin-bottom: 8px;
+      color: #ddd;
+    }
+    select, input[type="number"], input[type="color"] {
+      background: #262636;
+      color: #fff;
+      border: 1px solid #4a4a6a;
+      border-radius: 4px;
+      padding: 3px 6px;
+      font-family: inherit;
+      font-size: 13px;
+    }
+    input[type="number"] { width: 72px; }
+    input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; }
+    .btn-row {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+    button, .back-btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .start-btn { background: #00a800; color: #fff; }
+    .start-btn:hover { background: #00c800; }
+    .back-btn { background: #e52521; color: #fff; }
+    .back-btn:hover { background: #ff3b36; }
+    .hud {
+      display: flex;
+      gap: 24px;
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .p1-hud { color: #00e5ff; }
+    .p2-hud { color: #ff66b2; }
+    .bomb-hud { color: #ff3b36; animation: pulse 0.8s infinite alternate; }
+    @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.08); } }
+    canvas {
+      border: 4px solid #ffd700;
+      border-radius: 8px;
+      max-width: 95vw;
+      height: auto;
+    }
+    #statusMsg {
+      margin-top: 12px;
+      font-size: 18px;
+      font-weight: bold;
+      color: #ffd700;
+      min-height: 24px;
+      text-align: center;
+    }
+    .controls-hint {
+      margin-top: 8px;
+      font-size: 13px;
+      color: #aaa;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <h1>🐍 CUSTOM SNAKE 🐍</h1>
+
+  <div class="panel">
+    <div class="grid-settings">
+      <div class="box">
+        <h3>🎮 GAME & MAP MODULES</h3>
+        <label>Game Mode:
+          <select id="gameMode">
+            <option value="1p">1 Player Normal</option>
+            <option value="2p">2 Player Normal</option>
+            <option value="bomb">2 Player Bomb Tag</option>
+          </select>
+        </label>
+        <label>Map Width (Tiles):
+          <input type="number" id="mapCols" min="10" max="60" value="25" />
+        </label>
+        <label>Map Height (Tiles):
+          <input type="number" id="mapRows" min="10" max="50" value="20" />
+        </label>
+        <label>Map Theme:
+          <select id="mapTheme">
+            <option value="arcade">Dark Arcade</option>
+            <option value="grass">Classic Grass</option>
+            <option value="neon">Neon Grid</option>
+            <option value="lava">Volcano Floor</option>
+          </select>
+        </label>
+        <label>Wrap Around Walls:
+          <input type="checkbox" id="wrapWalls" />
+        </label>
+        <label>Speed (1 Slow - 20 Fast):
+          <input type="number" id="gameSpeed" min="1" max="20" value="10" />
+        </label>
+      </div>
+
+      <div class="box">
+        <h3>🍎 FRUIT & FOOD MODULE</h3>
+        <label>Food Count (1 - Map Max):
+          <input type="number" id="foodCount" min="1" max="3000" value="3" />
+        </label>
+        <label>Food Model:
+          <select id="foodModel">
+            <option value="apple">Red Apple</option>
+            <option value="golden">Golden Apple</option>
+            <option value="cherry">Twin Cherries</option>
+            <option value="watermelon">Watermelon</option>
+            <option value="banana">Banana</option>
+            <option value="berry">Blueberry</option>
+            <option value="mix">Random Fruit Mix</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="box">
+        <h3>🐍 PLAYER 1 (WASD)</h3>
+        <label>Snake Model:
+          <select id="p1Model">
+            <option value="block">Classic Blocks</option>
+            <option value="round">Smooth Scales</option>
+            <option value="stripes">Striped Viper</option>
+            <option value="robot">Cyber Mecha</option>
+            <option value="dragon">Spiked Dragon</option>
+          </select>
+        </label>
+        <label>Head Color:
+          <input type="color" id="p1Head" value="#ffd700" />
+        </label>
+        <label>Body Color:
+          <input type="color" id="p1Body" value="#00c853" />
+        </label>
+      </div>
+
+      <div class="box">
+        <h3>🐍 PLAYER 2 (NUMPAD 5-1-2-3)</h3>
+        <label>Snake Model:
+          <select id="p2Model">
+            <option value="round">Smooth Scales</option>
+            <option value="block">Classic Blocks</option>
+            <option value="stripes">Striped Viper</option>
+            <option value="robot">Cyber Mecha</option>
+            <option value="dragon">Spiked Dragon</option>
+          </select>
+        </label>
+        <label>Head Color:
+          <input type="color" id="p2Head" value="#00e5ff" />
+        </label>
+        <label>Body Color:
+          <input type="color" id="p2Body" value="#ff4081" />
+        </label>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="start-btn" onclick="startGame()">▶ START / RESTART GAME</button>
+      <a href="index.html" class="back-btn">⬅ BACK TO ARCADE</a>
+    </div>
+  </div>
+
+  <div class="hud">
+    <div id="p1Hud" class="p1-hud">P1 SCORE: 0</div>
+    <div id="p2Hud" class="p2-hud" style="display:none;">P2 SCORE: 0</div>
+    <div id="bombHud" class="bomb-hud" style="display:none;">💣 BOMB: P1 (15.0s)</div>
+  </div>
+
+  <canvas id="game" width="500" height="400"></canvas>
+  <div id="statusMsg">Press START GAME to play!</div>
+  <div class="controls-hint">P1: W A S D | P2: Numpad 5 (Up), 1 (Left), 2 (Down), 3 (Right)</div>
+  <script>
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+    const TILE = 20;
+
+    let loopTimer = null;
+    let bombTimer = null;
+    let cols = 25;
+    let rows = 20;
+    let mode = "1p";
+    let wrap = false;
+    let gameOver = false;
+
+    let p1 = null;
+    let p2 = null;
+    let foods = [];
+
+    let bombHolder = 1;
+    let bombTimeLeft = 0;
+    let tagCooldown = 0;
+
+    const FRUITS = ["apple", "golden", "cherry", "watermelon", "banana", "berry"];
+
+    document.addEventListener("keydown", (e) => {
+      const k = e.key.toLowerCase();
+      const code = e.code;
+
+      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.key)) {
+        e.preventDefault();
+      }
+
+      if (p1 && p1.alive) {
+        if ((k === "w" || (mode === "1p" && e.key === "ArrowUp")) && p1.dy === 0) { p1.nextDx = 0; p1.nextDy = -1; }
+        else if ((k === "s" || (mode === "1p" && e.key === "ArrowDown")) && p1.dy === 0) { p1.nextDx = 0; p1.nextDy = 1; }
+        else if ((k === "a" || (mode === "1p" && e.key === "ArrowLeft")) && p1.dx === 0) { p1.nextDx = -1; p1.nextDy = 0; }
+        else if ((k === "d" || (mode === "1p" && e.key === "ArrowRight")) && p1.dx === 0) { p1.nextDx = 1; p1.nextDy = 0; }
+      }
+
+      if (p2 && p2.alive) {
+        if ((code === "Numpad5" || e.key === "5") && p2.dy === 0) { p2.nextDx = 0; p2.nextDy = -1; }
+        else if ((code === "Numpad2" || e.key === "2") && p2.dy === 0) { p2.nextDx = 0; p2.nextDy = 1; }
+        else if ((code === "Numpad1" || e.key === "1") && p2.dx === 0) { p2.nextDx = -1; p2.nextDy = 0; }
+        else if ((code === "Numpad3" || e.key === "3") && p2.dx === 0) { p2.nextDx = 1; p2.nextDy = 0; }
+      }
+    });
+
+    function startGame() {
+      clearInterval(loopTimer);
+      clearInterval(bombTimer);
+      gameOver = false;
+
+      mode = document.getElementById("gameMode").value;
+      cols = Math.max(10, Math.min(60, parseInt(document.getElementById("mapCols").value) || 25));
+      rows = Math.max(10, Math.min(50, parseInt(document.getElementById("mapRows").value) || 20));
+      wrap = document.getElementById("wrapWalls").checked;
+      const speedVal = Math.max(1, Math.min(20, parseInt(document.getElementById("gameSpeed").value) || 10));
+
+      canvas.width = cols * TILE;
+      canvas.height = rows * TILE;
+
+      const startY = Math.floor(rows / 2);
+      p1 = {
+        id: 1,
+        alive: true,
+        score: 0,
+        dx: 1, dy: 0, nextDx: 1, nextDy: 0,
+        body: [
+          { x: 4, y: startY },
+          { x: 3, y: startY },
+          { x: 2, y: startY }
+        ],
+        model: document.getElementById("p1Model").value,
+        headColor: document.getElementById("p1Head").value,
+        bodyColor: document.getElementById("p1Body").value
+      };
+
+      if (mode === "2p" || mode === "bomb") {
+        p2 = {
+          id: 2,
+          alive: true,
+          score: 0,
+          dx: -1, dy: 0, nextDx: -1, nextDy: 0,
+          body: [
+            { x: cols - 5, y: startY },
+            { x: cols - 4, y: startY },
+            { x: cols - 3, y: startY }
+          ],
+          model: document.getElementById("p2Model").value,
+          headColor: document.getElementById("p2Head").value,
+          bodyColor: document.getElementById("p2Body").value
+        };
+        document.getElementById("p2Hud").style.display = "block";
+      } else {
+        p2 = null;
+        document.getElementById("p2Hud").style.display = "none";
+      }
+
+      foods = [];
+      const maxCells = cols * rows - 10;
+      const requestedFood = parseInt(document.getElementById("foodCount").value) || 1;
+      const targetFood = Math.max(1, Math.min(maxCells, requestedFood));
+      for (let i = 0; i < targetFood; i++) {
+        spawnSingleFood();
+      }
+
+      if (mode === "bomb") {
+        bombHolder = Math.random() < 0.5 ? 1 : 2;
+        bombTimeLeft = Math.floor(Math.random() * 34) + 7;
+        tagCooldown = 0;
+        document.getElementById("bombHud").style.display = "block";
+        updateBombHud();
+        bombTimer = setInterval(() => {
+          if (gameOver) return;
+          bombTimeLeft = Math.max(0, +(bombTimeLeft - 0.1).toFixed(1));
+          updateBombHud();
+          if (bombTimeLeft <= 0) {
+            endGame(`💥 BOOM! Player ${bombHolder} blew up! Player ${bombHolder === 1 ? 2 : 1} WINS!`);
+          }
+        }, 100);
+      } else {
+        document.getElementById("bombHud").style.display = "none";
+      }
+
+      updateScoreHud();
+      document.getElementById("statusMsg").textContent = mode === "bomb"
+        ? "Touch the other snake to pass the bomb!"
+        : "Game Running!";
+
+      const tickMs = Math.round(240 - speedVal * 10);
+      loopTimer = setInterval(gameStep, tickMs);
+    }
+
+    function spawnSingleFood() {
+      const selectedModel = document.getElementById("foodModel").value;
+      const type = selectedModel === "mix"
+        ? FRUITS[Math.floor(Math.random() * FRUITS.length)]
+        : selectedModel;
+
+      for (let tries = 0; tries < 500; tries++) {
+        const fx = Math.floor(Math.random() * cols);
+        const fy = Math.floor(Math.random() * rows);
+        const onP1 = p1 && p1.body.some(s => s.x === fx && s.y === fy);
+        const onP2 = p2 && p2.body.some(s => s.x === fx && s.y === fy);
+        const onFood = foods.some(f => f.x === fx && f.y === fy);
+        if (!onP1 && !onP2 && !onFood) {
+          foods.push({ x: fx, y: fy, type });
+          return;
+        }
+      }
+    }
+
+    function updateScoreHud() {
+      document.getElementById("p1Hud").textContent = `P1 SCORE: ${p1 ? p1.score : 0}`;
+      if (p2) document.getElementById("p2Hud").textContent = `P2 SCORE: ${p2.score}`;
+    }
+
+    function updateBombHud() {
+      const el = document.getElementById("bombHud");
+      el.textContent = `💣 BOMB: P${bombHolder} (${bombTimeLeft.toFixed(1)}s)`;
+      el.style.color = bombHolder === 1 ? "#00e5ff" : "#ff66b2";
+    }
+
+    function endGame(msg) {
+      gameOver = true;
+      clearInterval(loopTimer);
+      clearInterval(bombTimer);
+      document.getElementById("statusMsg").textContent = msg;
+      draw();
+    }
+    function moveSnake(snake) {
+      if (!snake || !snake.alive) return;
+      snake.dx = snake.nextDx;
+      snake.dy = snake.nextDy;
+
+      let nx = snake.body[0].x + snake.dx;
+      let ny = snake.body[0].y + snake.dy;
+
+      if (wrap) {
+        if (nx < 0) nx = cols - 1;
+        if (nx >= cols) nx = 0;
+        if (ny < 0) ny = rows - 1;
+        if (ny >= rows) ny = 0;
+      } else if (nx < 0 || nx >= cols || ny < 0 || ny >= rows) {
+        snake.alive = false;
+        return;
+      }
+
+      if (snake.body.some(seg => seg.x === nx && seg.y === ny)) {
+        snake.alive = false;
+        return;
+      }
+
+      snake.body.unshift({ x: nx, y: ny });
+
+      const foodIndex = foods.findIndex(f => f.x === nx && f.y === ny);
+      if (foodIndex !== -1) {
+        snake.score += 1;
+        foods.splice(foodIndex, 1);
+        spawnSingleFood();
+        updateScoreHud();
+      } else {
+        snake.body.pop();
+      }
+    }
+
+    function gameStep() {
+      if (gameOver) return;
+      if (tagCooldown > 0) tagCooldown--;
+
+      moveSnake(p1);
+      moveSnake(p2);
+
+      if (mode === "1p") {
+        if (!p1.alive) {
+          endGame(`GAME OVER! Final Score: ${p1.score}`);
+          return;
+        }
+      } else if (mode === "2p") {
+        const p1HitP2 = p1.alive && p2.alive && p2.body.some(s => s.x === p1.body[0].x && s.y === p1.body[0].y);
+        const p2HitP1 = p1.alive && p2.alive && p1.body.some(s => s.x === p2.body[0].x && s.y === p2.body[0].y);
+        if (p1HitP2) p1.alive = false;
+        if (p2HitP1) p2.alive = false;
+
+        if (!p1.alive && !p2.alive) {
+          endGame("DRAW! Both snakes crashed!");
+          return;
+        } else if (!p1.alive) {
+          endGame("🏆 PLAYER 2 WINS!");
+          return;
+        } else if (!p2.alive) {
+          endGame("🏆 PLAYER 1 WINS!");
+          return;
+        }
+      } else if (mode === "bomb") {
+        if (!p1.alive) { endGame("💥 P1 Crashed! PLAYER 2 WINS!"); return; }
+        if (!p2.alive) { endGame("💥 P2 Crashed! PLAYER 1 WINS!"); return; }
+
+        const p1TouchP2 = p2.body.some(s => s.x === p1.body[0].x && s.y === p1.body[0].y);
+        const p2TouchP1 = p1.body.some(s => s.x === p2.body[0].x && s.y === p2.body[0].y);
+
+        if ((p1TouchP2 || p2TouchP1) && tagCooldown === 0) {
+          bombHolder = bombHolder === 1 ? 2 : 1;
+          tagCooldown = 5;
+          updateBombHud();
+          document.getElementById("statusMsg").textContent = `💣 TAG! Player ${bombHolder} now has the bomb!`;
+        }
+      }
+
+      draw();
+    }
+
+    function drawMap() {
+      const theme = document.getElementById("mapTheme").value;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const even = (r + c) % 2 === 0;
+          if (theme === "grass") ctx.fillStyle = even ? "#2d5a27" : "#35682d";
+          else if (theme === "neon") ctx.fillStyle = even ? "#0d0221" : "#150734";
+          else if (theme === "lava") ctx.fillStyle = even ? "#2b0902" : "#3b0d04";
+          else ctx.fillStyle = even ? "#1b1b26" : "#21212e";
+          ctx.fillRect(c * TILE, r * TILE, TILE, TILE);
+        }
+      }
+    }
+
+    function drawFruit(f) {
+      const cx = f.x * TILE + TILE / 2;
+      const cy = f.y * TILE + TILE / 2;
+
+      if (f.type === "apple" || f.type === "golden") {
+        ctx.fillStyle = f.type === "golden" ? "#ffd700" : "#ff2e2e";
+        ctx.beginPath();
+        ctx.arc(cx, cy + 1, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#00e676";
+        ctx.fillRect(cx, cy - 8, 5, 3);
+      } else if (f.type === "cherry") {
+        ctx.fillStyle = "#d50000";
+        ctx.beginPath();
+        ctx.arc(cx - 4, cy + 3, 4.5, 0, Math.PI * 2);
+        ctx.arc(cx + 4, cy + 3, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#76ff03";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(cx - 4, cy);
+        ctx.lineTo(cx, cy - 7);
+        ctx.lineTo(cx + 4, cy);
+        ctx.stroke();
+      } else if (f.type === "watermelon") {
+        ctx.fillStyle = "#00c853";
+        ctx.beginPath();
+        ctx.arc(cx, cy, 8, 0, Math.PI);
+        ctx.fill();
+        ctx.fillStyle = "#ff1744";
+        ctx.beginPath();
+        ctx.arc(cx, cy, 6, 0, Math.PI);
+        ctx.fill();
+      } else if (f.type === "banana") {
+        ctx.strokeStyle = "#ffea00";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(cx - 2, cy - 2, 7, 0.2, Math.PI * 0.85);
+        ctx.stroke();
+      } else if (f.type === "berry") {
+        ctx.fillStyle = "#2979ff";
+        ctx.beginPath();
+        ctx.arc(cx, cy, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#82b1ff";
+        ctx.fillRect(cx - 2, cy - 3, 2, 2);
+      }
+    }
+
+    function drawSnake(snake) {
+      if (!snake || !snake.alive) return;
+
+      snake.body.forEach((seg, idx) => {
+        const x = seg.x * TILE;
+        const y = seg.y * TILE;
+        const isHead = idx === 0;
+        ctx.fillStyle = isHead ? snake.headColor : snake.bodyColor;
+
+        if (snake.model === "round") {
+          ctx.beginPath();
+          ctx.arc(x + TILE / 2, y + TILE / 2, isHead ? 9.5 : 8, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (snake.model === "stripes") {
+          ctx.fillStyle = isHead ? snake.headColor : (idx % 2 === 0 ? snake.bodyColor : "#ffffff");
+          ctx.fillRect(x + 1, y + 1, TILE - 2, TILE - 2);
+        } else if (snake.model === "robot") {
+          ctx.fillRect(x + 1, y + 1, TILE - 2, TILE - 2);
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(x + 3, y + 3, TILE - 6, TILE - 6);
+        } else if (snake.model === "dragon") {
+          ctx.fillRect(x + 2, y + 2, TILE - 4, TILE - 4);
+          if (!isHead) {
+            ctx.fillStyle = snake.headColor;
+            ctx.beginPath();
+            ctx.moveTo(x + TILE / 2, y);
+            ctx.lineTo(x + TILE, y + TILE / 2);
+            ctx.lineTo(x + TILE / 2, y + TILE);
+            ctx.lineTo(x, y + TILE / 2);
+            ctx.fill();
+          }
+        } else {
+          ctx.fillRect(x + 1, y + 1, TILE - 2, TILE - 2);
+        }
+
+        if (isHead) {
+          ctx.fillStyle = "#000";
+          ctx.fillRect(x + 5, y + 5, 3, 3);
+          ctx.fillRect(x + 12, y + 5, 3, 3);
+
+          if (mode === "bomb" && bombHolder === snake.id) {
+            ctx.fillStyle = "#111";
+            ctx.beginPath();
+            ctx.arc(x + TILE / 2, y - 4, 6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#ff3d00";
+            ctx.beginPath();
+            ctx.arc(x + TILE / 2 + 4, y - 9, 3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      });
+    }
+
+    function draw() {
+      drawMap();
+      foods.forEach(drawFruit);
+      drawSnake(p1);
+      drawSnake(p2);
+    }
+
+    draw();
+  </script>
+</body>
+</html>
