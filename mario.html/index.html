@@ -76,13 +76,11 @@
 </head>
 <body>
 
-<!-- Button to reopen map menu anytime -->
 <button id="open-menu-btn" onclick="document.getElementById('map-menu').style.display='flex'">🗺️ MAPS</button>
 
-<!-- Map Select Menu Overlay -->
 <div id="map-menu">
   <h2>🍄 SELECT MAP 🍄</h2>
-  <p>Choose a background / stage to start!</p>
+  <p>Choose a stage to start playing!</p>
   <div class="map-grid">
     <button class="map-btn" onclick="selectMap(1)">Map 1</button>
     <button class="map-btn" onclick="selectMap(2)">Map 2</button>
@@ -106,19 +104,30 @@
 
 <script src="https://googleapis.com"></script>
 <script src="Scripts/testlevels.js"></script>
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const chosenMap = parseInt(params.get('map'));
+
+  if (chosenMap >= 1 && chosenMap <= 8) {
+    document.getElementById('map-menu').style.display = 'none';
+    if (typeof definedLevels !== 'undefined') {
+      // If testlevels.js has multiple levels, move the chosen one first; otherwise swap its background (1-8)
+      if (definedLevels[chosenMap - 1]) {
+        const selected = definedLevels.splice(chosenMap - 1, 1)[0];
+        definedLevels.unshift(selected);
+      } else {
+        definedLevels[0].background = chosenMap;
+      }
+    }
+  }
+
+  function selectMap(num) {
+    window.location.search = '?map=' + num;
+  }
+</script>
 <script src="Scripts/oop.js"></script>
 <script src="Scripts/keys.js"></script>
 <script src="Scripts/constants.js"></script>
 <script src="Scripts/main.js"></script>
-<script>
-  function selectMap(num) {
-    document.getElementById('map-menu').style.display = 'none';
-    const world = document.getElementById('world');
-
-    // Switches the background class or image if named 1-8
-    world.className = 'background' + num;
-    world.style.backgroundImage = "url('Content/backgrounds/background" + num + ".png')";
-  }
-</script>
 </body>
 </html>
