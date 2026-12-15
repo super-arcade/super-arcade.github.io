@@ -1,11 +1,100 @@
-﻿<!doctype html>
+<!doctype html>
 <html>
 <head>
 <meta charset=utf-8 />
-<title>Super Mario HTML5 Test</title>
+<title>Super Mario HTML5</title>
 <link href="Content/style.css" rel="stylesheet" />
+<style>
+  #map-menu {
+    position: fixed;
+    inset: 0;
+    background: rgba(18, 18, 24, 0.94);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Courier New', Courier, monospace;
+    color: #fff;
+    z-index: 9999;
+    text-align: center;
+  }
+  #map-menu h2 {
+    color: #ffd700;
+    text-shadow: 3px 3px #e52521;
+    font-size: 34px;
+    margin-bottom: 8px;
+  }
+  #map-menu p {
+    color: #aaa;
+    margin-bottom: 24px;
+    font-size: 15px;
+  }
+  .map-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    max-width: 600px;
+    width: 90%;
+  }
+  .map-btn {
+    background: #1e1e2a;
+    color: #00e5ff;
+    border: 3px solid #3a3a52;
+    border-radius: 8px;
+    padding: 14px 10px;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .map-btn:hover {
+    border-color: #ffd700;
+    background: #262636;
+    transform: translateY(-2px);
+  }
+  #open-menu-btn {
+    position: fixed;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1e1e2a;
+    color: #ffd700;
+    border: 2px solid #3a3a52;
+    border-radius: 6px;
+    padding: 5px 14px;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    z-index: 9998;
+  }
+  #open-menu-btn:hover {
+    border-color: #ffd700;
+  }
+</style>
 </head>
 <body>
+
+<!-- Button to reopen map menu anytime -->
+<button id="open-menu-btn" onclick="document.getElementById('map-menu').style.display='flex'">🗺️ MAPS</button>
+
+<!-- Map Select Menu Overlay -->
+<div id="map-menu">
+  <h2>🍄 SELECT MAP 🍄</h2>
+  <p>Choose a background / stage to start!</p>
+  <div class="map-grid">
+    <button class="map-btn" onclick="selectMap(1)">Map 1</button>
+    <button class="map-btn" onclick="selectMap(2)">Map 2</button>
+    <button class="map-btn" onclick="selectMap(3)">Map 3</button>
+    <button class="map-btn" onclick="selectMap(4)">Map 4</button>
+    <button class="map-btn" onclick="selectMap(5)">Map 5</button>
+    <button class="map-btn" onclick="selectMap(6)">Map 6</button>
+    <button class="map-btn" onclick="selectMap(7)">Map 7</button>
+    <button class="map-btn" onclick="selectMap(8)">Map 8</button>
+  </div>
+</div>
+
 <div id="game">
 <div id="world">
 </div>
@@ -14,11 +103,22 @@
 <div id="liveNumber" class="gauge">0</div>
 <div id="live" class="gaugeSprite"></div>
 </div>
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.7.2/jquery.min.js"></script>
+
+<script src="https://googleapis.com"></script>
 <script src="Scripts/testlevels.js"></script>
 <script src="Scripts/oop.js"></script>
 <script src="Scripts/keys.js"></script>
 <script src="Scripts/constants.js"></script>
 <script src="Scripts/main.js"></script>
+<script>
+  function selectMap(num) {
+    document.getElementById('map-menu').style.display = 'none';
+    const world = document.getElementById('world');
+
+    // Switches the background class or image if named 1-8
+    world.className = 'background' + num;
+    world.style.backgroundImage = "url('Content/backgrounds/background" + num + ".png')";
+  }
+</script>
 </body>
 </html>
