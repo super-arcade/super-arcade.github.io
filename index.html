@@ -13,61 +13,144 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
       min-height: 100vh;
-      text-align: center;
-      padding: 30px 15px;
+      padding: 40px 15px;
     }
     h1 {
-      font-size: 42px;
+      font-size: 40px;
       color: #ffd700;
       text-shadow: 4px 4px #e52521;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
+      text-align: center;
     }
     p.sub {
       color: #aaa;
-      margin-bottom: 35px;
-      font-size: 16px;
+      margin-bottom: 28px;
+      font-size: 15px;
+      text-align: center;
     }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 24px;
-      width: 1120px;
+
+    /* File Explorer Window */
+    .explorer {
+      width: 680px;
       max-width: 95vw;
-    }
-    .card {
       background: #1e1e2a;
       border: 4px solid #3a3a52;
-      border-radius: 12px;
-      padding: 30px 20px;
-      text-decoration: none;
-      color: #fff;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+    }
+    .explorer-header {
+      background: #282838;
+      padding: 12px 18px;
+      border-bottom: 3px solid #3a3a52;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      color: #00e5ff;
+      font-weight: bold;
+    }
+    .explorer-body {
+      padding: 12px;
       display: flex;
       flex-direction: column;
+      gap: 6px;
+    }
+
+    /* Folder & File Rows */
+    .row {
+      display: flex;
+      align-items: center;
       justify-content: space-between;
-      transition: transform 0.15s, border-color 0.15s, background 0.15s;
-    }
-    .card:hover {
-      border-color: #ffd700;
-      transform: translateY(-6px);
-      background: #262636;
-    }
-    .emoji { font-size: 54px; margin-bottom: 14px; }
-    .title { font-size: 22px; font-weight: bold; color: #00e5ff; margin-bottom: 8px; }
-    .desc { font-size: 14px; color: #ccc; }
-    .badge {
-      display: inline-block;
-      margin-top: 18px;
-      padding: 6px 16px;
+      padding: 12px 14px;
       border-radius: 6px;
-      font-size: 14px;
+      background: #171722;
+      border: 2px solid transparent;
+      color: #fff;
+      text-decoration: none;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+    .row:hover {
+      background: #252536;
+      border-color: #ffd700;
+    }
+    .row-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+    }
+    .arrow {
+      display: inline-block;
+      width: 14px;
+      font-size: 12px;
+      color: #ffd700;
+      transition: transform 0.15s ease;
+    }
+    .folder.open .arrow {
+      transform: rotate(90deg);
+    }
+    .icon {
+      font-size: 24px;
+    }
+    .name {
+      font-size: 17px;
+      font-weight: bold;
+      color: #00e5ff;
+    }
+    .folder .name {
+      color: #ffd700;
+    }
+    .desc {
+      font-size: 12px;
+      color: #999;
+      margin-top: 2px;
+    }
+    .badge {
+      padding: 5px 12px;
+      border-radius: 5px;
+      font-size: 12px;
       font-weight: bold;
       background: #00a800;
       color: #fff;
+      white-space: nowrap;
     }
+    .folder-badge {
+      background: #3a3a52;
+      color: #ddd;
+    }
+
+    /* Nested Dropdown Content */
+    .children {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      margin-left: 22px;
+      padding-left: 16px;
+      border-left: 2px dashed #3a3a52;
+      margin-top: 4px;
+      margin-bottom: 6px;
+    }
+    .children.open {
+      display: flex;
+    }
+    .child-row {
+      position: relative;
+      padding: 10px 14px;
+    }
+    .child-row::before {
+      content: "─";
+      position: absolute;
+      left: -16px;
+      color: #3a3a52;
+      font-weight: bold;
+    }
+
     footer {
-      margin-top: 40px;
+      margin-top: 35px;
       font-size: 12px;
       color: #4a4a62;
       letter-spacing: 1px;
@@ -77,56 +160,150 @@
 <body>
 
   <h1>🕹️ SUPER ARCADE 🕹️</h1>
-  <p class="sub">Choose your game to start playing!</p>
+  <p class="sub">Click a folder to expand or a game to launch!</p>
 
-  <div class="grid">
-    <a href="mario/index.html" class="card">
-      <div>
-        <div class="emoji">🍄</div>
-        <div class="title">Super Mario</div>
-        <div class="desc">Jump, collect coins, and clear all stages!</div>
-      </div>
-      <div><span class="badge">PLAY NOW</span></div>
-    </a>
+  <div class="explorer">
+    <div class="explorer-header">
+      <span>📁 C:\SUPER_ARCADE\GAMES</span>
+      <span>6 ITEMS</span>
+    </div>
 
-    <a href="snake.html" class="card">
-      <div>
-        <div class="emoji">🐍</div>
-        <div class="title">Snake</div>
-        <div class="desc">Eat apples, grow longer, and beat your high score!</div>
-      </div>
-      <div><span class="badge">PLAY NOW</span></div>
-    </a>
+    <div class="explorer-body">
 
-    <a href="pacmans.html" class="card">
-      <div>
-        <div class="emoji">🟡</div>
-        <div class="title">Pac-Man</div>
-        <div class="desc">Chomp all the pellets and dodge the 4 ghosts!</div>
-      </div>
-      <div><span class="badge">PLAY NOW</span></div>
-    </a>
+      <!-- FNAF Folder Dropdown -->
+      <div class="folder-group">
+        <div class="row folder" onclick="toggleFolder(this)">
+          <div class="row-left">
+            <span class="arrow">▶</span>
+            <span class="icon">🐻</span>
+            <div>
+              <div class="name">Five Nights at Freddy's</div>
+              <div class="desc">Click to view all FNAF games</div>
+            </div>
+          </div>
+          <span class="badge folder-badge">4 GAMES</span>
+        </div>
 
-    <a href="fnf.html" class="card">
-      <div>
-        <div class="emoji">🎤</div>
-        <div class="title">Friday Night Funkin'</div>
-        <div class="desc">Hit the arrows to the beat and win the rap battle!</div>
-      </div>
-      <div><span class="badge">PLAY NOW</span></div>
-    </a>
+        <div class="children">
+          <a href="fnaf1.html" class="row child-row">
+            <div class="row-left">
+              <span class="icon">🍕</span>
+              <div>
+                <div class="name">FNAF 1</div>
+                <div class="desc">Survive the night shift at Freddy Fazbear's Pizza!</div>
+              </div>
+            </div>
+            <span class="badge">PLAY</span>
+          </a>
 
-    <a href="streetfighter.html" class="card">
-      <div>
-        <div class="emoji">🥊</div>
-        <div class="title">Street Fighter</div>
-        <div class="desc">Must have good PC a friend with punches, kicks, and fireballs!</div>
+          <a href="fnaf2.html" class="row child-row">
+            <div class="row-left">
+              <span class="icon">🎭</span>
+              <div>
+                <div class="name">FNAF 2</div>
+                <div class="desc">No doors—use your flashlight and Freddy mask!</div>
+              </div>
+            </div>
+            <span class="badge">PLAY</span>
+          </a>
+
+          <a href="fnaf3.html" class="row child-row">
+            <div class="row-left">
+              <span class="icon">🐰</span>
+              <div>
+                <div class="name">FNAF 3</div>
+                <div class="desc">Reboot systems and survive Fazbear's Fright!</div>
+              </div>
+            </div>
+            <span class="badge">PLAY</span>
+          </a>
+
+          <a href="fnaf4.html" class="row child-row">
+            <div class="row-left">
+              <span class="icon">🔦</span>
+              <div>
+                <div class="name">FNAF 4</div>
+                <div class="desc">Listen closely at the bedroom doors!</div>
+              </div>
+            </div>
+            <span class="badge">PLAY</span>
+          </a>
+        </div>
       </div>
-      <div><span class="badge">PLAY NOW</span></div>
-    </a>
+
+      <!-- Single Games -->
+      <a href="mario/index.html" class="row">
+        <div class="row-left">
+          <span class="arrow"></span>
+          <span class="icon">🍄</span>
+          <div>
+            <div class="name">Super Mario</div>
+            <div class="desc">Jump, collect coins, and clear all stages!</div>
+          </div>
+        </div>
+        <span class="badge">PLAY</span>
+      </a>
+
+      <a href="snake.html" class="row">
+        <div class="row-left">
+          <span class="arrow"></span>
+          <span class="icon">🐍</span>
+          <div>
+            <div class="name">Snake</div>
+            <div class="desc">Eat apples, grow longer, and beat your high score!</div>
+          </div>
+        </div>
+        <span class="badge">PLAY</span>
+      </a>
+
+      <a href="pacmans.html" class="row">
+        <div class="row-left">
+          <span class="arrow"></span>
+          <span class="icon">🟡</span>
+          <div>
+            <div class="name">Pac-Man</div>
+            <div class="desc">Chomp all the pellets and dodge the 4 ghosts!</div>
+          </div>
+        </div>
+        <span class="badge">PLAY</span>
+      </a>
+
+      <a href="fnf.html" class="row">
+        <div class="row-left">
+          <span class="arrow"></span>
+          <span class="icon">🎤</span>
+          <div>
+            <div class="name">Friday Night Funkin'</div>
+            <div class="desc">Hit the arrows to the beat and win the rap battle!</div>
+          </div>
+        </div>
+        <span class="badge">PLAY</span>
+      </a>
+
+      <a href="streetfighter.html" class="row">
+        <div class="row-left">
+          <span class="arrow"></span>
+          <span class="icon">🥊</span>
+          <div>
+            <div class="name">Verda Fighter</div>
+            <div class="desc">Battle a friend with punches, kicks, and special moves!</div>
+          </div>
+        </div>
+        <span class="badge">PLAY</span>
+      </a>
+
+    </div>
   </div>
 
   <footer>BUILT BY RAYLAN HUGHES</footer>
+
+  <script>
+    function toggleFolder(element) {
+      element.classList.toggle('open');
+      const children = element.nextElementSibling;
+      children.classList.toggle('open');
+    }
+  </script>
 
 </body>
 </html>
