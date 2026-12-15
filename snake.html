@@ -407,7 +407,6 @@
       document.getElementById("statusMsg").textContent = msg;
       draw();
     }
-
     function moveSnake(snake) {
       if (!snake || !snake.alive) return;
       snake.dx = snake.nextDx;
@@ -486,8 +485,8 @@
       const dt = now - lastFrameTime;
       lastFrameTime = now;
 
-      const p1Step = (mode === "bomb" && bombHolder === 1) ? baseStepMs * 0.84 : baseStepMs;
-      const p2Step = (mode === "bomb" && bombHolder === 2) ? baseStepMs * 0.84 : baseStepMs;
+      const p1Step = (mode === "bomb" && bombHolder === 1) ? baseStepMs * 0.65 : baseStepMs;
+      const p2Step = (mode === "bomb" && bombHolder === 2) ? baseStepMs * 0.65 : baseStepMs;
 
       let stepped = false;
 
@@ -651,4 +650,3 @@
   </script>
 </body>
 </html>
-
