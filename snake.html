@@ -238,13 +238,15 @@
     const ctx = canvas.getContext("2d");
     const TILE = 20;
 
-    let loopTimer = null;
+    let animFrameId = null;
+    let lastFrameTime = 0;
     let bombTimer = null;
     let cols = 25;
     let rows = 20;
     let mode = "1p";
     let wrap = false;
     let gameOver = false;
+    let baseStepMs = 140;
 
     let p1 = null;
     let p2 = null;
@@ -252,7 +254,7 @@
 
     let bombHolder = 1;
     let bombTimeLeft = 0;
-    let tagCooldown = 0;
+    let wasTouching = false;
 
     const FRUITS = ["apple", "golden", "cherry", "watermelon", "banana", "berry"];
 
@@ -280,15 +282,17 @@
     });
 
     function startGame() {
-      clearInterval(loopTimer);
+      cancelAnimationFrame(animFrameId);
       clearInterval(bombTimer);
       gameOver = false;
+      wasTouching = false;
 
       mode = document.getElementById("gameMode").value;
       cols = Math.max(10, Math.min(60, parseInt(document.getElementById("mapCols").value) || 25));
       rows = Math.max(10, Math.min(50, parseInt(document.getElementById("mapRows").value) || 20));
       wrap = document.getElementById("wrapWalls").checked;
       const speedVal = Math.max(1, Math.min(20, parseInt(document.getElementById("gameSpeed").value) || 10));
+      baseStepMs = Math.round(240 - speedVal * 10);
 
       canvas.width = cols * TILE;
       canvas.height = rows * TILE;
@@ -298,6 +302,7 @@
         id: 1,
         alive: true,
         score: 0,
+        moveAcc: 0,
         dx: 1, dy: 0, nextDx: 1, nextDy: 0,
         body: [
           { x: 4, y: startY },
@@ -314,6 +319,7 @@
           id: 2,
           alive: true,
           score: 0,
+          moveAcc: 0,
           dx: -1, dy: 0, nextDx: -1, nextDy: 0,
           body: [
             { x: cols - 5, y: startY },
@@ -341,7 +347,6 @@
       if (mode === "bomb") {
         bombHolder = Math.random() < 0.5 ? 1 : 2;
         bombTimeLeft = Math.floor(Math.random() * 34) + 7;
-        tagCooldown = 0;
         document.getElementById("bombHud").style.display = "block";
         updateBombHud();
         bombTimer = setInterval(() => {
@@ -361,8 +366,8 @@
         ? "Touch the other snake to pass the bomb!"
         : "Game Running!";
 
-      const tickMs = Math.round(240 - speedVal * 10);
-      loopTimer = setInterval(gameStep, tickMs);
+      lastFrameTime = performance.now();
+      animFrameId = requestAnimationFrame(mainLoop);
     }
 
     function spawnSingleFood() {
@@ -397,11 +402,12 @@
 
     function endGame(msg) {
       gameOver = true;
-      clearInterval(loopTimer);
+      cancelAnimationFrame(animFrameId);
       clearInterval(bombTimer);
       document.getElementById("statusMsg").textContent = msg;
       draw();
     }
+
     function moveSnake(snake) {
       if (!snake || !snake.alive) return;
       snake.dx = snake.nextDx;
@@ -438,17 +444,10 @@
       }
     }
 
-    function gameStep() {
-      if (gameOver) return;
-      if (tagCooldown > 0) tagCooldown--;
-
-      moveSnake(p1);
-      moveSnake(p2);
-
+    function checkCollisionsAndTags() {
       if (mode === "1p") {
         if (!p1.alive) {
           endGame(`GAME OVER! Final Score: ${p1.score}`);
-          return;
         }
       } else if (mode === "2p") {
         const p1HitP2 = p1.alive && p2.alive && p2.body.some(s => s.x === p1.body[0].x && s.y === p1.body[0].y);
@@ -458,13 +457,10 @@
 
         if (!p1.alive && !p2.alive) {
           endGame("DRAW! Both snakes crashed!");
-          return;
         } else if (!p1.alive) {
           endGame("🏆 PLAYER 2 WINS!");
-          return;
         } else if (!p2.alive) {
           endGame("🏆 PLAYER 1 WINS!");
-          return;
         }
       } else if (mode === "bomb") {
         if (!p1.alive) { endGame("💥 P1 Crashed! PLAYER 2 WINS!"); return; }
@@ -472,16 +468,55 @@
 
         const p1TouchP2 = p2.body.some(s => s.x === p1.body[0].x && s.y === p1.body[0].y);
         const p2TouchP1 = p1.body.some(s => s.x === p2.body[0].x && s.y === p2.body[0].y);
+        const touchingNow = p1TouchP2 || p2TouchP1;
 
-        if ((p1TouchP2 || p2TouchP1) && tagCooldown === 0) {
+        if (touchingNow && !wasTouching) {
           bombHolder = bombHolder === 1 ? 2 : 1;
-          tagCooldown = 5;
+          wasTouching = true;
           updateBombHud();
           document.getElementById("statusMsg").textContent = `💣 TAG! Player ${bombHolder} now has the bomb!`;
+        } else if (!touchingNow) {
+          wasTouching = false;
+        }
+      }
+    }
+
+    function mainLoop(now) {
+      if (gameOver) return;
+      const dt = now - lastFrameTime;
+      lastFrameTime = now;
+
+      const p1Step = (mode === "bomb" && bombHolder === 1) ? baseStepMs * 0.84 : baseStepMs;
+      const p2Step = (mode === "bomb" && bombHolder === 2) ? baseStepMs * 0.84 : baseStepMs;
+
+      let stepped = false;
+
+      if (p1 && p1.alive) {
+        p1.moveAcc += dt;
+        if (p1.moveAcc >= p1Step) {
+          p1.moveAcc -= p1Step;
+          moveSnake(p1);
+          stepped = true;
         }
       }
 
-      draw();
+      if (p2 && p2.alive) {
+        p2.moveAcc += dt;
+        if (p2.moveAcc >= p2Step) {
+          p2.moveAcc -= p2Step;
+          moveSnake(p2);
+          stepped = true;
+        }
+      }
+
+      if (stepped) {
+        checkCollisionsAndTags();
+      }
+
+      if (!gameOver) {
+        draw();
+        animFrameId = requestAnimationFrame(mainLoop);
+      }
     }
 
     function drawMap() {
@@ -550,18 +585,21 @@
     function drawSnake(snake) {
       if (!snake || !snake.alive) return;
 
+      const hasBomb = mode === "bomb" && bombHolder === snake.id;
+      const pulseRed = hasBomb && (performance.now() % 1000 < 280);
+
       snake.body.forEach((seg, idx) => {
         const x = seg.x * TILE;
         const y = seg.y * TILE;
         const isHead = idx === 0;
-        ctx.fillStyle = isHead ? snake.headColor : snake.bodyColor;
+        ctx.fillStyle = pulseRed ? "#ff1744" : (isHead ? snake.headColor : snake.bodyColor);
 
         if (snake.model === "round") {
           ctx.beginPath();
           ctx.arc(x + TILE / 2, y + TILE / 2, isHead ? 9.5 : 8, 0, Math.PI * 2);
           ctx.fill();
         } else if (snake.model === "stripes") {
-          ctx.fillStyle = isHead ? snake.headColor : (idx % 2 === 0 ? snake.bodyColor : "#ffffff");
+          ctx.fillStyle = pulseRed ? "#ff1744" : (isHead ? snake.headColor : (idx % 2 === 0 ? snake.bodyColor : "#ffffff"));
           ctx.fillRect(x + 1, y + 1, TILE - 2, TILE - 2);
         } else if (snake.model === "robot") {
           ctx.fillRect(x + 1, y + 1, TILE - 2, TILE - 2);
@@ -571,7 +609,7 @@
         } else if (snake.model === "dragon") {
           ctx.fillRect(x + 2, y + 2, TILE - 4, TILE - 4);
           if (!isHead) {
-            ctx.fillStyle = snake.headColor;
+            ctx.fillStyle = pulseRed ? "#ff8a80" : snake.headColor;
             ctx.beginPath();
             ctx.moveTo(x + TILE / 2, y);
             ctx.lineTo(x + TILE, y + TILE / 2);
@@ -588,12 +626,12 @@
           ctx.fillRect(x + 5, y + 5, 3, 3);
           ctx.fillRect(x + 12, y + 5, 3, 3);
 
-          if (mode === "bomb" && bombHolder === snake.id) {
+          if (hasBomb) {
             ctx.fillStyle = "#111";
             ctx.beginPath();
             ctx.arc(x + TILE / 2, y - 4, 6, 0, Math.PI * 2);
             ctx.fill();
-            ctx.fillStyle = "#ff3d00";
+            ctx.fillStyle = pulseRed ? "#ffff00" : "#ff3d00";
             ctx.beginPath();
             ctx.arc(x + TILE / 2 + 4, y - 9, 3, 0, Math.PI * 2);
             ctx.fill();
@@ -613,3 +651,4 @@
   </script>
 </body>
 </html>
+
