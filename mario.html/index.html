@@ -111,7 +111,6 @@
   if (chosenMap >= 1 && chosenMap <= 8) {
     document.getElementById('map-menu').style.display = 'none';
     if (typeof definedLevels !== 'undefined') {
-      // If testlevels.js has multiple levels, move the chosen one first; otherwise swap its background (1-8)
       if (definedLevels[chosenMap - 1]) {
         const selected = definedLevels.splice(chosenMap - 1, 1)[0];
         definedLevels.unshift(selected);
