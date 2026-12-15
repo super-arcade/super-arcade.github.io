@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Super Plumber Bros: Ultimate 8-World Edition</title>
+  <link rel="stylesheet" href="mario.css">
+</head>
+<body>
+  <div id="top-bar">
+    <a href="index.html" class="nav-btn">⬅ ARCADE MENU</a>
+    <div class="selectors">
+      <label>SKIN:
+        <select id="skinSelect">
+          <option value="mario">🍄 Classic Red</option>
+          <option value="luigi">🌿 Green Bro</option>
+          <option value="wario">💰 Gold Rush</option>
+          <option value="waluigi">🍆 Shadow Violet</option>
+          <option value="fire">🔥 Fire Suit</option>
+          <option value="ninja">🥷 Dark Ninja</option>
+        </select>
+      </label>
+      <label>WORLD:
+        <select id="levelSelect">
+          <option value="0">1-1 Grasslands</option>
+          <option value="1">1-2 Pipe Valley</option>
+          <option value="2">2-1 Deep Cavern</option>
+          <option value="3">2-2 Crystal Mines</option>
+          <option value="4">3-1 Sunset Skyway</option>
+          <option value="5">3-2 Cloud Fortress</option>
+          <option value="6">4-1 Magma Bridge</option>
+          <option value="7">4-2 Final Castle</option>
+        </select>
+      </label>
+      <button id="muteBtn" class="nav-btn">🔊 SFX: ON</button>
+    </div>
+  </div>
+
+  <div id="hud">
+    <div>WORLD: <span id="worldDisp">1-1</span></div>
+    <div>SCORE: <span id="scoreDisp">00000</span></div>
+    <div>COINS: <span id="coinDisp">00</span></div>
+    <div>POWER: <span id="powerDisp">SMALL</span></div>
+  </div>
+
+  <canvas id="gameCanvas" width="840" height="460"></canvas>
+
+  <div id="controls">
+    <span class="key">A/D</span> or <span class="key">◀/▶</span> Move &nbsp;|&nbsp;
+    <span class="key">W/▲/SPACE</span> Jump &nbsp;|&nbsp;
+    <span class="key">S/▼</span> Pipe Boost &nbsp;|&nbsp;
+    <span class="key">F/SHIFT</span> Fireball &nbsp;|&nbsp;
+    <span class="key">R</span> Restart
+  </div>
+
+  <script src="levels.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
